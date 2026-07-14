@@ -1,0 +1,54 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: uplift_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-uplift}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-uplift_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-uplift_engine}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-uplift}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: uplift_api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-uplift}:${POSTGRES_PASSWORD:-uplift_dev_password}@postgres:5432/${POSTGRES_DB:-uplift_engine}
+      MLFLOW_TRACKING_URI: sqlite:////app/mlflow_data/mlflow.db
+    ports:
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      - ./mlflow_data:/app/mlflow_data
+
+  dashboard:
+    build:
+      context: ./dashboard
+      dockerfile: ../Dockerfile.dashboard
+      # VITE_API_URL is baked in at build time (static SPA served by nginx) and must be a URL
+      # reachable from the *browser*, not the Docker network -- hence localhost + the host-mapped
+      # API port, not the internal "api:8000" service name.
+      args:
+        VITE_API_URL: http://localhost:${API_PORT:-8000}
+    container_name: uplift_dashboard
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "5173:80"
+
+volumes:
+  pgdata:

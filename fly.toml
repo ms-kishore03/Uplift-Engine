@@ -1,0 +1,40 @@
+# Fly.io deployment config for the API service (https://fly.io/docs/reference/configuration/).
+# Not deployed by this session -- prepared so `fly launch --copy-config` / `fly deploy` works once
+# real Fly credentials are available. Provision Postgres separately first:
+#   fly postgres create --name uplift-engine-db
+#   fly postgres attach uplift-engine-db --app uplift-engine-api   # sets DATABASE_URL secret
+# See fly.dashboard.toml for the static frontend's config.
+
+app = "uplift-engine-api"
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile.api"
+
+[env]
+  MLFLOW_TRACKING_URI = "sqlite:////app/mlflow_data/mlflow.db"
+  EMAIL_SEND_COST = "0.08"
+  CONVERSION_MARGIN_RATE = "0.40"
+  MLFLOW_MODEL_NAME = "uplift_engine_champion"
+
+[[mounts]]
+  source = "mlflow_data"
+  destination = "/app/mlflow_data"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    grace_period = "120s"
+    interval = "15s"
+    method = "GET"
+    timeout = "5s"
+    path = "/health"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "1gb"

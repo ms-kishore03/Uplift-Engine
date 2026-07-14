@@ -1,0 +1,45 @@
+{
+  "held_out_customers": 19200,
+  "email_send_cost": 0.08,
+  "conversion_margin_rate": 0.40,
+  "winning_learner": "s_learner",
+  "strategies": [
+    {
+      "strategy": "baseline_model",
+      "label": "Baseline conversion model",
+      "optimal_fraction_targeted": 0.27276,
+      "optimal_n_targeted": 5237,
+      "max_profit": 1151.30,
+      "profit_uplift_vs_blanket_send": 231.06,
+      "profit_uplift_pct_vs_blanket_send": 25.11
+    },
+    {
+      "strategy": "random",
+      "label": "Random targeting",
+      "optimal_fraction_targeted": 0.717135,
+      "optimal_n_targeted": 13769,
+      "max_profit": 1130.13,
+      "profit_uplift_vs_blanket_send": 209.89,
+      "profit_uplift_pct_vs_blanket_send": 22.81
+    },
+    {
+      "strategy": "uplift_model",
+      "label": "Uplift model (s_learner)",
+      "optimal_fraction_targeted": 0.989896,
+      "optimal_n_targeted": 19006,
+      "max_profit": 1043.27,
+      "profit_uplift_vs_blanket_send": 123.03,
+      "profit_uplift_pct_vs_blanket_send": 13.37
+    },
+    {
+      "strategy": "send_to_everyone",
+      "label": "Send to everyone",
+      "optimal_fraction_targeted": 1.0,
+      "optimal_n_targeted": 19200,
+      "max_profit": 920.24,
+      "profit_uplift_vs_blanket_send": 0,
+      "profit_uplift_pct_vs_blanket_send": 0
+    }
+  ],
+  "note": "Baseline model narrowly leads the uplift model in this specific held-out run — see docs/business_results.md 'Honest read of this result' for why (rare outcome, zero-inflated spend, conversion-CATE vs revenue-CATE mismatch). Both beat send-to-everyone by a wide margin."
+}

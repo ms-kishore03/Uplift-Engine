@@ -1,0 +1,25 @@
+# Fly.io deployment config for the static React dashboard.
+# Dockerfile.dashboard's COPY paths are relative to the dashboard/ directory (it mirrors
+# docker-compose's `context: ./dashboard`), so this must be deployed with dashboard/ as the
+# build context -- run from inside dashboard/, not the repo root:
+#   cd dashboard && fly deploy --config ../fly.dashboard.toml
+# Update VITE_API_URL below to the deployed API's public URL first.
+
+app = "uplift-engine-dashboard"
+primary_region = "iad"
+
+[build]
+  dockerfile = "../Dockerfile.dashboard"
+  [build.args]
+    VITE_API_URL = "https://uplift-engine-api.fly.dev"
+
+[http_service]
+  internal_port = 80
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
